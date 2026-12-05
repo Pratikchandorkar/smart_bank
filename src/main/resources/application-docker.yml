@@ -1,0 +1,18 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://postgres:5432/smartbank}
+    username: ${DATABASE_USERNAME:smartbank}
+    password: ${DATABASE_PASSWORD:local-dev-password}
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://mongodb:27017/smartbank}
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:kafka:9092}
+
+security:
+  jwt:
+    secret: ${JWT_SECRET:local-docker-only-secret-change-before-deployment-123456789}

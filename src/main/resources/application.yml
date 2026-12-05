@@ -1,0 +1,154 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  shutdown: graceful
+
+spring:
+  application:
+    name: smartbank
+
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/smartbank}
+    username: ${DATABASE_USERNAME:smartbank}
+    password: ${DATABASE_PASSWORD:local-dev-password}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/smartbank}
+  data:
+    mongodb:
+      auto-index-creation: true
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 3s
+      timeout: 2s
+
+  cache:
+    type: redis
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+    consumer:
+      group-id: smartbank-consumer-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.smartbank.smartbank.events.payload"
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+      probes:
+        enabled: true
+  info:
+    env:
+      enabled: true
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+
+security:
+  jwt:
+    # Development fallback only. application-prod.yml requires JWT_SECRET.
+    secret: ${JWT_SECRET:local-only-secret-key-change-before-deployment-123456789}
+    access-token-expiration: 900000
+
+external:
+  banking-api:
+    base-url: ${BANKING_API_BASE_URL:https://api.example.com}
+    connect-timeout: 5s
+    read-timeout: 10s
+
+sentiment:
+  engine: local
+  negative-threshold: -0.25
+
+smartbank:
+  analytics:
+    cache-ttl-seconds: 30
+  sentiment:
+    provider: local
+    maximum-text-length: 10000
+    negative-threshold: -15
+    positive-threshold: 15
+  complaint:
+    default-sla-hours: 48
+    escalation-check-cron: "0 */5 * * * *"
+  fraud:
+    high-risk-threshold: 80
+    medium-risk-threshold: 50
+    velocity-window-minutes: 5
+    velocity-medium-count: 3
+    velocity-high-count: 5
+    medium-amount-threshold: 50000
+    high-amount-threshold: 100000
+    alert-score-threshold: 50
+  maintenance:
+    outbox:
+      retention-days: 30
+      cleanup-cron: "0 0 2 * * *"
+  events:
+    outbox:
+      batch-size: 50
+      publish-delay-ms: 1000
+      max-attempts: 10
+      initial-retry-delay-seconds: 5
+      max-retry-delay-seconds: 900
+
+logging:
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  level:
+    root: INFO
+    com.smartbank: INFO
+    org.springframework.security: WARN
+    org.hibernate.SQL: WARN

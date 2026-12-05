@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/smartbank}
+    username: ${DATABASE_USERNAME:smartbank}
+    password: ${DATABASE_PASSWORD:local-dev-password}
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/smartbank}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:19092}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+logging:
+  level:
+    com.smartbank: DEBUG
